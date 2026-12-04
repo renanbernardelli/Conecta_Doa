@@ -1,0 +1,134 @@
+### ConectaDoa · testes manuais da API
+### Com a API rodando (vp run api), clique em "Send Request" acima de cada bloco.
+
+@api = http://localhost:3000/api
+
+### Saúde da API e do banco
+GET {{api}}/health
+
+### Sem token (espera 401 "Token ausente")
+POST {{api}}/doadores
+Content-Type: application/json
+
+{ "nome": "Teste sem token" }
+
+### Senha errada (espera 401)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "voluntario@exemplo.com", "senha": "errada" }
+
+### E-mail inexistente (espera 401, mesma mensagem)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "ninguem@exemplo.com", "senha": "errada" }
+
+### Login sem senha (espera 400)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "voluntario@exemplo.com" }
+
+### Login correto (executar antes dos pedidos que usam o token)
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "voluntario@exemplo.com", "senha": "conectadoa123" }
+
+###
+@token = {{login.response.body.token}}
+
+### Token adulterado (espera 401)
+GET {{api}}/doadores
+Authorization: Bearer {{token}}x
+
+### Listar doadores
+GET {{api}}/doadores
+Authorization: Bearer {{token}}
+
+### Buscar um doador
+GET {{api}}/doadores/1
+Authorization: Bearer {{token}}
+
+### Doador que não existe (espera 404)
+GET {{api}}/doadores/999
+Authorization: Bearer {{token}}
+
+### Cadastrar doador (espera 201)
+POST {{api}}/doadores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome": "Beatriz Ramos",
+  "email": "beatriz@exemplo.com",
+  "telefone": "(11) 96666-1003"
+}
+
+### Cadastrar sem nome (espera 400)
+POST {{api}}/doadores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "email": "sem.nome@exemplo.com" }
+
+### E-mail repetido (espera 409)
+POST {{api}}/doadores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Outra Ana", "email": "ana.souza@exemplo.com" }
+
+### Editar doador (espera 200)
+PUT {{api}}/doadores/2
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Bruno Lima", "email": "bruno.lima@exemplo.com", "telefone": "(11) 97777-1002" }
+
+### Excluir doador que tem doações (espera 409)
+DELETE {{api}}/doadores/1
+Authorization: Bearer {{token}}
+
+### Excluir doador sem doações (espera 204)
+DELETE {{api}}/doadores/4
+Authorization: Bearer {{token}}
+
+### Listar o catálogo de itens
+GET {{api}}/itens
+Authorization: Bearer {{token}}
+
+### Listar doações com doador e itens
+GET {{api}}/doacoes
+Authorization: Bearer {{token}}
+
+### Registrar doação com dois itens (espera 201)
+POST {{api}}/doacoes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_doador": 2,
+  "data_doacao": "2026-10-22",
+  "observacao": "Arrecadação da escola",
+  "itens": [
+    { "id_item": 1, "quantidade": 4 },
+    { "id_item": 4, "quantidade": 6 }
+  ]
+}
+
+### Doação sem itens (espera 400)
+POST {{api}}/doacoes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "id_doador": 2, "data_doacao": "2026-10-22", "itens": [] }
+
+### Doação para doador inexistente (espera 400)
+POST {{api}}/doacoes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "id_doador": 999, "data_doacao": "2026-10-22", "itens": [{ "id_item": 1, "quantidade": 1 }] }

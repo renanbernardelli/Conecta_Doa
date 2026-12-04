@@ -1,39 +1,46 @@
-import './style.css'
+import "./style.css";
+import { lerNomeUsuario, lerToken, sair, verificarSaude } from "./api.js";
+import { telaDoacoes, telaNovaDoacao } from "./pages/doacoes.js";
+import { telaDoadores } from "./pages/doadores.js";
+import { telaLogin } from "./pages/login.js";
 
-const app = document.querySelector('#app')
+const app = document.querySelector("#app");
+const menu = document.querySelector("#menu");
+const sessao = document.querySelector("#sessao");
 
-app.innerHTML = `
-  <main class="page-shell">
-    <section class="hero-card">
-      <p class="eyebrow">PROJETO INTEGRADOR EXTENSIONISTA · ADS</p>
-      <h1>Conecta<span>Doa</span></h1>
-      <p class="lead">Tecnologia simples para conectar doadores, voluntários e quem mais precisa.</p>
-      <div class="status-panel" aria-live="polite">
-        <span class="status-dot" id="status-dot"></span>
-        <div>
-          <p class="status-label">Status da API</p>
-          <p class="status-value" id="status-value">Verificando...</p>
-          <p class="status-time" id="status-time"></p>
-        </div>
-      </div>
-    </section>
-  </main>
-`
+const rotas = {
+  "#/doadores": telaDoadores,
+  "#/doacoes/nova": telaNovaDoacao,
+  "#/doacoes": telaDoacoes,
+};
 
-const statusValue = document.querySelector('#status-value')
-const statusTime = document.querySelector('#status-time')
-const statusDot = document.querySelector('#status-dot')
+function navegar() {
+  const logado = Boolean(lerToken());
+  menu.hidden = !logado;
+  sessao.hidden = !logado;
+  if (!logado) {
+    telaLogin(app, navegar);
+    return;
+  }
+  document.querySelector("#usuario").textContent = lerNomeUsuario();
 
-try {
-  const response = await fetch('/api/health')
-  if (!response.ok) throw new Error('API indisponível')
-
-  const data = await response.json()
-  statusValue.textContent = `Status da API: ${data.status}`
-  statusTime.textContent = `Atualizado em ${new Date(data.timestamp).toLocaleString('pt-BR')}`
-  statusDot.classList.add('online')
-} catch {
-  statusValue.textContent = 'Status da API: fora do ar'
-  statusTime.textContent = 'Inicie a API com npm run api'
-  statusDot.classList.add('offline')
+  const rota = rotas[location.hash] ? location.hash : "#/doadores";
+  for (const link of document.querySelectorAll("nav a")) {
+    if (link.getAttribute("href") === rota) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  rotas[rota](app);
 }
+
+document.querySelector("#sair").addEventListener("click", () => {
+  sair();
+  navegar();
+});
+
+window.addEventListener("hashchange", navegar);
+navegar();
+
+const statusApi = document.querySelector("#status-api");
+verificarSaude()
+  .then((saude) => (statusApi.textContent = `${saude.status}, banco: ${saude.banco}`))
+  .catch(() => (statusApi.textContent = "fora do ar"));
