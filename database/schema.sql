@@ -10,6 +10,14 @@ CREATE DATABASE conectadoa
 
 USE conectadoa;
 
+CREATE TABLE usuario (
+  id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(100) NOT NULL,
+  email VARCHAR(100) NOT NULL UNIQUE,
+  senha_hash CHAR(60) NOT NULL,
+  criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE doador (
   id_doador INT AUTO_INCREMENT PRIMARY KEY,
   nome VARCHAR(150) NOT NULL,
@@ -36,6 +44,7 @@ CREATE TABLE doacao (
   id_doador INT NOT NULL,
   data_doacao DATE NOT NULL,
   observacao VARCHAR(255),
+  criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (id_doador) REFERENCES doador (id_doador)
 );
 
